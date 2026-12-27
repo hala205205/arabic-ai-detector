@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كاشف النصوص العربية بالذكاء الاصطناعي</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- شاشة تسجيل الدخول -->
+  <section id="login-view" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-badge">AI Detector</div>
+      <h1>كاشف النصوص العربية</h1>
+      <p class="subtitle">خدمة سحابية لتحليل النصوص العربية والتمييز بين الكتابة البشرية والنصوص المولدة بالذكاء الاصطناعي.</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني</label>
+          <input type="email" id="email" placeholder="example@domain.com" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+        <button type="submit" id="login-btn" class="btn btn-primary btn-full">
+          تسجيل الدخول
+        </button>
+      </form>
+      <p class="auth-note">قد يستغرق أول اتصال دقيقة أو دقيقتين في حال كان الخادم في وضع الخمول.</p>
+    </div>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="app-view" class="hidden">
+    <header class="navbar">
+      <div class="container navbar-content">
+        <div>
+          <h1 class="nav-title">كاشف النصوص العربية بالذكاء الاصطناعي</h1>
+          <span class="nav-subtitle">Cloud-Based Arabic AI Text Detection Service</span>
+        </div>
+        <button id="logout-btn" class="btn btn-outline">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- قسم الفحص -->
+      <section class="card">
+        <h2>فحص نص عربي</h2>
+        <p class="hint">
+          ملاحظة: يعالج الموديل أول <strong>512 Token</strong> من النص فقط. كما أن نسبة الثقة تمثل تقديرًا إحصائيًا ولا تعني أن التصنيف صحيح بشكل قطعي.
+        </p>
+
+        <form id="analyze-form">
+          <textarea
+            id="text-input"
+            rows="6"
+            placeholder="أدخل أو الصق النص العربي المراد تحليله هنا..."
+          ></textarea>
+
+          <div id="analyze-error" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="actions-row">
+            <button type="submit" id="analyze-btn" class="btn btn-primary">
+              تحليل النص (Analyze Text)
+            </button>
+            <div id="analyze-loader" class="loader-wrap hidden">
+              <span class="spinner"></span>
+              <span>جاري التحليل... قد يستغرق أول طلب دقيقة أو دقيقتين.</span>
+            </div>
+          </div>
+        </form>
+
+        <!-- بطاقة النتيجة -->
+        <div id="result-card" class="result-card hidden">
+          <div class="result-header">
+            <span class="result-label">نتيجة التصنيف:</span>
+            <span id="result-badge" class="badge"></span>
+          </div>
+          <div class="score-section">
+            <div class="score-text">
+              <span>نسبة ثقة الموديل</span>
+              <strong id="result-score">0%</strong>
+            </div>
+            <div class="progress-bar">
+              <div id="result-progress" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- جدول السجل -->
+      <section class="card">
+        <div class="section-head">
+          <h2>سجل الفحوصات (History)</h2>
+          <button id="refresh-btn" class="btn btn-sm btn-outline">تحديث السجل</button>
+        </div>
+
+        <div id="history-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="history-loader" class="loader-wrap hidden">
+          <span class="spinner"></span>
+          <span>جاري تحميل السجلات...</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>النص</th>
+                <th>التصنيف</th>
+                <th>نسبة الثقة</th>
+                <th>ملاحظات المراجع</th>
+                <th>التاريخ</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <!-- يتم التعبئة عبر JavaScript -->
+            </tbody>
+          </table>
+        </div>
+        <p id="empty-history" class="empty-state hidden">لا توجد سجلات فحص حتى الآن.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- نافذة عرض النص الكامل -->
+  <div id="text-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>النص الكامل</h3>
+        <button class="modal-close" data-close="text-modal" aria-label="إغلاق">×</button>
+      </div>
+      <div id="full-text-content" class="modal-body full-text-box"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="text-modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل الملاحظات -->
+  <div id="note-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>تعديل ملاحظات المراجع</h3>
+        <button class="modal-close" data-close="note-modal" aria-label="إغلاق">×</button>
+      </div>
+      <form id="note-form">
+        <div class="modal-body">
+          <p class="hint">يمكنك تعديل الملاحظات فقط؛ النص الأصلي والتصنيف ونسبة الثقة غير قابلة للتعديل.</p>
+          <textarea id="note-input" rows="4" placeholder="أدخل ملاحظاتك هنا..."></textarea>
+          <div id="note-error" class="alert alert-error hidden" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="note-modal">إلغاء</button>
+          <button type="submit" id="save-note-btn" class="btn btn-primary">حفظ الملاحظة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
