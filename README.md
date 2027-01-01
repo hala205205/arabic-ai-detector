@@ -2,97 +2,219 @@
 
 ## Project Overview
 
-A cloud-based application that detects whether Arabic text
-is AI-generated or human-written using a pretrained AraBERT
-model hosted on Hugging Face.
+A cloud-based application designed to classify Arabic texts as human-written or AI-generated using an existing AraBERT model.
 
-The application supports authentication, text classification,
-analysis history, reviewer notes, and CRUD operations.
+The project was developed as part of a university Cloud Computing course. It demonstrates cloud deployment, REST API integration, authentication, persistent data storage, and database backup.
 
-## Technologies
+## Live Demo
 
-- Python 3.10
-- FastAPI
-- Hugging Face API (AraBERT)
-- Supabase PostgreSQL
-- Supabase Authentication
-- Docker
-- HTML, CSS, JavaScript
+- **Web Application:** https://hala205205.github.io/arabic-ai-detector/
+- **Backend API:** https://arabic-ai-detector-aa69a.containers.snapdeploy.app
+- **API Documentation:** https://arabic-ai-detector-aa69a.containers.snapdeploy.app/docs
+- **Health Check:** https://arabic-ai-detector-aa69a.containers.snapdeploy.app/health
 
-## Environment Variables
+Access to the application requires an authorized test account. Credentials are provided privately for academic evaluation.
 
-Create a .env file inside the backend directory:
+## Main Features
 
-- SUPABASE_URL
-- SUPABASE_KEY
-- HF_SPACE_ID
+- Arabic text classification.
+- Human-written or AI-generated predictions.
+- Model confidence scores.
+- Secure user authentication.
+- Persistent classification history.
+- Reviewer notes.
+- Record deletion.
+- Responsive Arabic web interface.
+- Scheduled database backup configuration.
 
-Use .env.example as a reference.
+## Technologies Used
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| AI Model | AraBERT |
+| External Inference | Hugging Face Spaces, Gradio API |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Containerization | Docker |
+| Backend Hosting | SnapDeploy |
+| Frontend Hosting | GitHub Pages |
+| Backup | GitHub Actions, Supabase CLI |
+| Cost Estimation | AWS Pricing Calculator |
+
+## System Architecture
+
+The frontend communicates with the FastAPI backend through HTTPS.
+
+The backend sends Arabic texts to an external Hugging Face inference API and stores classification results in Supabase.
+
+The database backup workflow operates separately using GitHub Actions.
+
+**Data Flow:**
+
+User → GitHub Pages → FastAPI / SnapDeploy → Hugging Face API and Supabase
+
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /health | Check backend availability |
+| POST | /login | Authenticate a user |
+| POST | /checks | Analyze and store a text |
+| GET | /checks | Retrieve classification history |
+| PUT | /checks/{record_id}/note | Update reviewer notes |
+| DELETE | /checks/{record_id} | Delete a classification record |
+
+All record-management endpoints require authentication.
+
+## Database
+
+The PostgreSQL database contains a table named `checks` with the following fields:
+
+- `id`
+- `text`
+- `prediction`
+- `score`
+- `notes`
+- `created_at`
+
+The database was populated with 50 Arabic sample texts, consisting of 25 human-written and 25 AI-generated examples.
+
+## Experimental Results
+
+The AraBERT model was evaluated locally using Google Colab.
+
+| Metric | Result |
+|---|---|
+| Total Samples | 50 |
+| Correct Predictions | 35 |
+| Incorrect Predictions | 15 |
+| Accuracy | 70% |
+| Error Rate | 30% |
+| AI Text Detection Accuracy | 100% |
+| Human Text Detection Accuracy | 40% |
+| Average Inference Time | 0.127 seconds |
+
+These results apply only to the local experimental dataset and do not represent the overall accuracy or response time of the deployed service.
 
 ## Local Installation
 
-    cd backend
-    python -m venv .venv
-    .venv\Scripts\Activate.ps1
-    python -m pip install -r requirements.txt
+### 1. Clone the repository
 
-## Run the Backend
+```bash
+git clone https://github.com/hala205205/arabic-ai-detector.git
+cd arabic-ai-detector
+```
 
-    python -m uvicorn main:app --host 0.0.0.0 --port 8000
+### 2. Install backend dependencies
 
-API Documentation:
-http://localhost:8000/docs
+```bash
+cd backend
+pip install -r requirements.txt
+```
 
-Health Check:
-http://localhost:8000/health
+### 3. Configure environment variables
 
-## API Endpoints
+Create a `.env` file using `.env.example` as a template.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /health | Health check |
-| POST | /login | User authentication |
-| POST | /checks | Analyze and save text |
-| GET | /checks | Retrieve analysis history |
-| PUT | /checks/{record_id}/note | Update reviewer notes |
-| DELETE | /checks/{record_id} | Delete a record |
+```env
+SUPABASE_URL=your_supabase_url
+SUPABASE_KEY=your_supabase_key
+HF_SPACE_ID=nawaf11570/arabic-ai-text-detector
+```
 
-## Docker Deployment
+Valid Supabase credentials and an appropriately configured database are required.
 
-Run the following commands from the project root:
+### 4. Run the backend
 
-    docker build -t arabic-ai-detector ./backend
+```bash
+uvicorn main:app --reload
+```
 
-    docker run --env-file backend/.env -p 8000:8000 arabic-ai-detector
+Local API documentation:
 
-Container port: 8000
+http://127.0.0.1:8000/docs
 
-The cloud hosting platform must provide the required
-environment variables.
+### 5. Run the frontend
 
-## Security
+From the project root:
 
-- Supabase Authentication
-- Bearer Token Authorization
-- Row Level Security (RLS) configured in Supabase
-- Environment variables excluded from GitHub and Docker images
+```bash
+cd frontend
+python -m http.server 5500
+```
+
+Open:
+
+http://localhost:5500
+
+The frontend is configured to communicate with the deployed backend. To test a local backend, update the API base URL in `script.js`.
+
+## Cloud Deployment
+
+The backend is packaged as a Docker container and deployed on SnapDeploy.
+
+The frontend is hosted on GitHub Pages and automatically redeployed through GitHub Actions when changes are pushed to the main branch.
+
+Supabase provides managed database storage and authentication.
+
+## Security and Privacy
+
+- HTTPS communication.
+- Authenticated database operations.
+- Supabase Row-Level Security.
+- Environment variables for sensitive configuration.
+- Public account registration disabled.
+- Private storage of database backup artifacts.
+- Non-identifying sample data used during evaluation.
+
+Passwords and secret keys must not be committed to the repository.
+
+## Automatic Database Backup
+
+A separate private GitHub repository contains a backup workflow configured to export the application database using the Supabase CLI.
+
+The workflow is scheduled to run daily at 03:00 UTC, with backup artifacts retained for 30 days.
+
+Manual execution was successful. Scheduled execution and restoration remain unverified.
 
 ## Limitations
 
-- Dependency on external AI service availability.
-- Model input length limited to 512 tokens.
-- Classification confidence does not guarantee correctness.
-- Sensitive or personal text should not be submitted.
+- The model processes up to 512 tokens based on local testing.
+- Model predictions may contain classification errors.
+- External inference service availability is not guaranteed.
+- Free-tier hosting may introduce startup delays and resource limitations.
+- Automated budget alerts could not be configured due to payment-method requirements.
+- Database restoration and scheduled backup execution have not been verified.
+- Public account registration is outside the current prototype scope.
 
-## AI Model
+## Future Work
 
-Hugging Face Space:
-https://huggingface.co/spaces/nawaf11570/arabic-ai-text-detector
+- Improve classification accuracy and dataset diversity.
+- Implement automated budget alerts.
+- Verify scheduled backups and database recovery.
+- Restrict CORS to the deployed frontend origin.
+- Improve user management for future production deployment.
+- Conduct larger-scale performance and reliability testing.
 
-Model: AraBERT
+## Project Team
 
-## Project Status
+| Member | Responsibility |
+|---|---|
+| Hala | Backend Development and AI Integration |
+| Nareman | Frontend Development |
+| Salsabeel | Cloud Deployment and Infrastructure |
 
-Backend implemented and core API operations tested locally.
-Frontend integration and cloud deployment are pending.
+## Model Attribution
 
+This project integrates an existing Arabic AI text detection model developed by nawaf11570.
+
+- Model: https://huggingface.co/nawaf11570/arabic-ai-arabert
+- Inference Space: https://huggingface.co/spaces/nawaf11570/arabic-ai-text-detector
+
+The project focuses on cloud architecture, software integration, deployment, and data management rather than training a new AI model.
+
+## Academic Purpose
+
+This application was developed as an educational cloud computing prototype. Its predictions should not be treated as definitive evidence of text authorship.
